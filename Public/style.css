@@ -1,0 +1,48 @@
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #1e3d59;
+  color: white;
+  margin: 0;
+  padding: 0;
+}
+
+.container {
+  display: flex;
+  height: 100vh;
+}
+
+.sidebar {
+  width: 250px;
+  background-color: #142d4c;
+  color: white;
+  padding: 2em;
+}
+
+.logo {
+  font-size: 1.5em;
+  font-weight: bold;
+  margin-bottom: 2em;
+}
+
+.menu-item {
+  margin: 1em 0;
+  cursor: pointer;
+}
+
+.menu-item.active {
+  font-weight: bold;
+  color: #f4a261;
+}
+
+.main-content {
+  flex: 1;
+  padding: 2em;
+  background-color: #f5f5f5;
+  color: #333;
+}
+
+.error-message {
+  color: red;
+  font-weight: bold;
+  margin-bottom: 1em;
+}

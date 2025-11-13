@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin - EL HAKABODH CORPORATION</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #1e3d59;
+      color: white;
+      margin: 0;
+      padding: 0;
+    }
+    .admin-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1em;
+      padding: 2em 1em 1em;
+    }
+    .admin-header img {
+      height: 60px;
+    }
+    .admin-header h1 {
+      margin: 0;
+      font-size: 1.8em;
+    }
+    .admin-box {
+      background-color: white;
+      color: #333;
+      max-width: 600px;
+      margin: 2em auto;
+      padding: 2em;
+      border-radius: 8px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+    }
+    input, textarea {
+      width: 100%;
+      padding: 0.5em;
+      margin: 1em 0;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button {
+      padding: 0.7em 1em;
+      background-color: #1e3d59;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #message {
+      color: red;
+      margin-top: 1em;
+      text-align: center;
+    }
+    #editor {
+      display: none;
+    }
+    #articleList button {
+      margin-right: 0.5em;
+      margin-top: 0.5em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-header">
+    <img src="logo.png" alt="Logo EL HAKABODH">
+    <h1>EL HAKABODH CORPORATION</h1>
+  </div>
+
+  <div class="admin-box" id="login">
+    <h2>Connexion Administrateur</h2>
+    <input type="email" id="email" placeholder="Adresse e-mail">
+    <input type="password" id="password" placeholder="Mot de passe">
+    <button onclick="checkCredentials()">Se connecter</button>
+    <p id="message"></p>
+  </div>
+
+  <div class="admin-box" id="editor">
+    <h2>Publier ou modifier un article</h2>
+    <input type="text" id="articleTitle" placeholder="Titre de l’article">
+    <textarea id="articleContent" rows="6" placeholder="Contenu de l’article"></textarea>
+    <input type="text" id="imageURL" placeholder="URL de l’image (ex: images/article1.jpg)">
+    <input type="datetime-local" id="publishDate">
+    <button onclick="sendArticle()">Publier</button>
+    <p id="confirmation" style="color: green;"></p>
+  </div>
+
+  <div class="admin-box" id="articleList">
+    <h2>Articles publiés</h2>
+  </div>
+
+  <script>
+    let editingId = null;
+
+    function checkCredentials() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const message = document.getElementById("message");
+
+      if (email === "rolaincecdjcomputer@gmail.com" && password === "The life123@") {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("editor").style.display = "block";
+        loadArticles();
+      } else {
+        message.textContent = "Identifiants incorrects.";
+      }
+    }
+
+    function sendArticle() {
+      const title = document.getElementById("articleTitle").value.trim();
+      const content = document.getElementById("articleContent").value.trim();
+      const image = document.getElementById("imageURL").value.trim();
+      const date = document.getElementById("publishDate").value;
+      const confirmation = document.getElementById("confirmation");
+
+      if (!title || !content || !image || !date) {
+        confirmation.textContent = "❌ Veuillez remplir tous les champs.";
+        confirmation.style.color = "red";
+        return;
+      }
+
+      const method = editingId ? 'PUT' : 'POST';
+      const url = editingId ? `/api/articles/${editingId}` : '/api/articles';
+
+      fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, content, image, date })
+      })
+      .then(res => {
+        if (!res.ok) throw new Error("Erreur serveur");
+        return res.json();
+      })
+      .then(data => {
+        confirmation.textContent = editingId ? "✅ Article modifié avec succès !" : "✅ Article publié avec succès !";
+        confirmation.style.color = "green";
+        document.getElementById("articleTitle").value = "";
+        document.getElementById("articleContent").value = "";
+        document.getElementById("imageURL").value = "";
+        document.getElementById("publishDate").value = "";
+        document.querySelector("#editor button").textContent = "Publier";
+        editingId = null;
+        loadArticles();
+      })
+      .catch(err => {
+        confirmation.textContent = "❌ Erreur lors de l’enregistrement.";
+        confirmation.style.color = "red";
+        console.error("Erreur:", err);
+      });
+    }
+
+    function loadArticles() {
+      fetch('/api/articles')
+        .then(res => res.json())
+        .then(data => {
+          const container = document.getElementById("articleList");
+          container.innerHTML = "<h2>Articles publiés</h2>";
+          data.forEach(article => {
+            const div = document.createElement("div");
+            div.innerHTML = `
+              <h3>${article.title}</h3>
+              <p>${article.content}</p>
+              <img src="${article.image}" style="max-width:100%; margin:1em 0;">
+              <p><em>${new Date(article.date).toLocaleString('fr-FR')}</em></p>
+              <button onclick="editArticle(${article.id})">✏️ Modifier</button>
+              <button onclick="deleteArticle(${article.id})">🗑️ Supprimer</button>
+              <hr>
+            `;
+            container.appendChild(div);
+          });
+        });
+    }
+
+    function deleteArticle(id) {
+      fetch(`/api/articles/${id}`, {
+        method: 'DELETE'
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert(data.message);
+        loadArticles();
+      })
+      .catch(err => {
+        alert("Erreur lors de la suppression.");
+      });
+    }
+
+    function editArticle(id) {
+      fetch('/api/articles')
+        .then(res => res.json())
+        .then(data => {
+          const article = data.find(a => a.id === id);
+          if (!article) return alert("Article introuvable");
+
+          document.getElementById("articleTitle").value = article.title;
+          document.getElementById("articleContent").value = article.content;
+          document.getElementById("imageURL").value = article.image;
+          document.getElementById("publishDate").value = article.date;
+          document.getElementById("confirmation").textContent = "✏️ Mode modification activé";
+          document.getElementById("confirmation").style.color = "orange";
+          document.querySelector("#editor button").textContent = "Mettre à jour";
+          editingId = id;
+        });
+    }
+  </script>
+</body>
+</html>

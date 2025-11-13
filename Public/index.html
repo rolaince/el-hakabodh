@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>EL HAKABODH CORPORATION</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #1e3d59;
+      --accent-color: #ff6e40;
+      --background-color: #f5f5f5;
+      --text-color: #333;
+    }
+    body {
+      font-family: 'Inter', 'Montserrat', sans-serif;
+      margin: 0;
+      background-color: var(--background-color);
+      color: var(--text-color);
+        font-family: 'Inter', 'Montserrat', sans-serif;
+  margin: 0;
+  background-image: url('images/bibliotheque.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: var(--text-color);
+
+    }
+    header, footer {
+      background-color: var(--primary-color);
+      color: white;
+      text-align: center;
+      padding: 1.5em;
+    }
+    nav a {
+      margin: 0 1em;
+      color: var(--accent-color);
+      text-decoration: none;
+      font-weight: bold;
+    }
+    main {
+      padding: 2em;
+      max-width: 900px;
+      margin: auto;
+    }
+    section {
+      margin-bottom: 3em;
+    }
+    article {
+      background: white;
+      padding: 1em;
+      border-left: 5px solid var(--accent-color);
+      margin-bottom: 1.5em;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    h1, h2 {
+      color: var(--primary-color);
+    }
+    a.button {
+      display: inline-block;
+      margin-top: 1em;
+      padding: 0.5em 1em;
+      background-color: var(--accent-color);
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+    }
+    .article-link {
+      display: block;
+      margin-bottom: 0.5em;
+      font-weight: bold;
+      color: var(--accent-color);
+      text-decoration: none;
+    }
+    .article-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div style="display: flex; align-items: center; justify-content: center; gap: 1em; padding: 1em;">
+    <img src="logo.png" alt="Logo EL HAKABODH" style="height: 60px;">
+    <div>
+      <h1 style="margin: 0; font-size: 2em; color: white;">EL HAKABODH</h1>
+      <h2 style="margin: 0; font-size: 1em; color: #ff6e40; letter-spacing: 2px;">CORPORATION</h2>
+    </div>
+  </div>
+  <nav style="margin-top: 1em;">
+    <a href="#accueil">Accueil</a>
+    <a href="#titres">Articles récents</a>
+    <a href="#articles">Articles</a>
+    <a href="#apropos">À propos</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section id="accueil">
+    <h2>Accueil</h2>
+    <p>Bienvenue sur le site officiel de <strong>EL HAKABODH CORPORATION</strong>, un espace dédié à la publication d’articles inspirants, critiques et visionnaires.</p>
+  </section>
+
+  <section id="titres">
+    <h2>Articles récents</h2>
+    <div id="articleTitles"></div>
+  </section>
+
+  <section id="articles">
+    <h2>Articles</h2>
+    <div id="articleContainer"></div>
+  </section>
+
+  <section id="apropos">
+    <h2>À propos</h2>
+    <p><strong>EL HAKABODH CORPORATION</strong> est une plateforme éditoriale indépendante dédiée à la publication d’articles originaux, critiques et inspirants...</p>
+    <p>Notre mission est de contribuer à l’éveil intellectuel et à la transformation sociale...</p>
+    <p>À travers des analyses, des essais, des réflexions philosophiques ou des critiques culturelles...</p>
+    <p>Indépendante de toute affiliation politique, religieuse ou commerciale...</p>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>Pour toute question ou collaboration, écris-moi à : <a href="mailto:rolaincecdjcomputer@gmail.com">rolaincecdjcomputer@gmail.com</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2025 EL HAKABODH CORPORATION. Tous droits réservés.</p>
+</footer>
+
+<script>
+  fetch('/api/articles')
+    .then(response => response.json())
+    .then(data => {
+      const titleContainer = document.getElementById('articleTitles');
+      const articleContainer = document.getElementById('articleContainer');
+      titleContainer.innerHTML = "";
+      articleContainer.innerHTML = "";
+
+      data.forEach(article => {
+        const dateObj = new Date(article.date);
+        const formattedDate = dateObj.toLocaleDateString('fr-FR');
+        const formattedTime = dateObj.toLocaleTimeString('fr-FR');
+
+        // 🔗 Lien vers la section Articles
+        const link = document.createElement('a');
+        link.href = "#articles";
+        link.className = "article-link";
+        link.textContent = article.title;
+        titleContainer.appendChild(link);
+
+        // 📰 Contenu complet dans la section Articles
+        const div = document.createElement('div');
+        div.innerHTML = `
+          <article>
+            <h3>${article.title}</h3>
+            <p><em>${formattedDate} à ${formattedTime}</em></p>
+            <img src="${article.image}" alt="Image de l’article" style="max-width:100%; margin:1em 0;">
+            <p>${article.content}</p>
+          </article>
+        `;
+        articleContainer.appendChild(div);
+      });
+    });
+</script>
+
+</body>
+</html>
